@@ -10,8 +10,8 @@
       content="Демонстрационный концепт сайта студии оклейки и детейлинга «КАРБОН»: антигравийная защита, смена цвета, тонировка и уход за салоном."
     >
     <meta property="og:image" content="assets/og-cover.jpg">
-    <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
-    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon.png?v=carbon-k">
+    <link rel="icon" type="image/svg+xml" href="icon.svg?v=carbon-k">
     <link rel="preload" as="image" href="assets/hero-emerald.webp" imagesrcset="assets/hero-emerald-s.webp 820w, assets/hero-emerald.webp 1344w" imagesizes="100vw" fetchpriority="high">
     <style>
       @font-face {
@@ -2264,6 +2264,20 @@
         .hero-line-mask > span, .reveal { opacity: 1 !important; transform: none !important; }
         .hero-dot-btn[aria-current="true"] .hero-dot-fill { transform: scaleX(1); }
       }
+
+      .brand { gap: 9px; color: var(--paper); }
+      .brand-mark { display: block; flex-shrink: 0; width: 26px; height: 26px; }
+      .site-header.is-scrolled .brand { color: var(--pure-black); }
+      .footer-brand .brand-mark { width: 30px; height: 30px; }
+      @media (max-width: 420px) { .site-header .brand { gap: 7px; } .site-header .brand-mark { width: 23px; height: 23px; } }
+      @media (max-width: 360px) {
+        .header-bar { width: calc(100% - 24px); gap: 8px; }
+        .header-actions { gap: 8px; }
+        .header-actions .btn { padding-inline: 8px; font-size: 12px; }
+        .site-header .brand { gap: 6px; }
+        .site-header .brand-name { font-size: 17px; }
+        .site-header .brand-mark { width: 21px; height: 21px; }
+      }
     </style>
     <script src="app.js" defer></script>
   </head>
@@ -2273,6 +2287,7 @@
     <header class="site-header">
       <div class="container header-bar">
         <a class="brand" href="#top" aria-label="КАРБОН, наверх">
+          <svg class="brand-mark" width="26" height="26" viewBox="204 204 616 616" aria-hidden="true" focusable="false"><path fill="currentColor" d="M205 205H409V409L614 205H796L409 592V819H205Z M819 228V398L705 512L819 626V796L534 512Z M512 535L796 819H614L421 626Z"/></svg>
           <span class="brand-name">КАРБОН</span>
         </a>
 
@@ -3209,6 +3224,7 @@
         <div class="footer-top">
           <div class="footer-brand">
             <a class="brand" href="#top" aria-label="КАРБОН, наверх">
+              <svg class="brand-mark" width="26" height="26" viewBox="204 204 616 616" aria-hidden="true" focusable="false"><path fill="currentColor" d="M205 205H409V409L614 205H796L409 592V819H205Z M819 228V398L705 512L819 626V796L534 512Z M512 535L796 819H614L421 626Z"/></svg>
               <span class="brand-name">КАРБОН</span>
             </a>
             <span class="contact-phone tabular">Демо-проект</span>

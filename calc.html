@@ -196,6 +196,20 @@
         overflow-wrap: anywhere;
       }
       .demo-status { margin: 0; color: var(--steel); font-size: 13px; }
+      .package-summary {
+        display: grid;
+        gap: 5px;
+        margin-top: 6px;
+        padding: 12px 14px;
+        border-left: 2px solid #687365;
+        border-radius: 0 6px 6px 0;
+        background: var(--chalk);
+        font-size: 13px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+      .package-summary strong { font-weight: 600; }
+      .package-status { margin: 4px 0 0; color: var(--steel); font-size: 13px; }
       .actions {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -299,6 +313,12 @@
                 <option value="0" data-full-label="Шумоизоляция автомобиля (от 25 000 ₽)">Шумоизоляция (от 25 000 ₽)</option>
               </optgroup>
             </select>
+            <div class="package-summary" id="package-summary" hidden>
+              <strong>Расчёт из конструктора</strong>
+              <span id="package-details"></span>
+              <strong id="package-price"></strong>
+            </div>
+            <p class="package-status" id="package-status" role="status" hidden></p>
           </div>
 
           <div class="field">
@@ -333,24 +353,71 @@
       const previewText = document.getElementById("demo-preview");
       const previewStatus = document.getElementById("demo-status");
 
-      // Pre-select service & configurator add-ons from query params
+      const packageSummary = document.getElementById("package-summary");
+      const packageDetails = document.getElementById("package-details");
+      const packagePrice = document.getElementById("package-price");
+      const packageStatus = document.getElementById("package-status");
+
+      // Keep configurator metadata separate from the user's free-text wishes.
       const params = new URLSearchParams(window.location.search);
       const serviceParam = params.get("service");
       const addonsParam = params.get("addons");
-      const totalParam = params.get("total");
+      const packagePrices = new Map([["17", 55000], ["16", 165000], ["1", 165000]]);
+      const addonPrices = new Map([
+        ["Бронирование лобового", 20000],
+        ["Керамика поверх плёнки", 15000],
+        ["Оклейка салона", 5500],
+        ["Антихром", 2000]
+      ]);
       if (serviceParam && Array.from(jobSelect.options).some((o) => o.value === serviceParam)) {
         jobSelect.value = serviceParam;
       }
-      const parsedTotal = Number(totalParam);
-      if (addonsParam) {
-        const formattedTotal =
-          totalParam && Number.isFinite(parsedTotal) && parsedTotal > 0
-            ? " (ориентировочно от " + parsedTotal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽)"
-            : "";
-        noteInput.value = "Дополнительно: " + addonsParam + formattedTotal + ".";
+      const formatRub = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 0 });
+      const incomingAddons = addonsParam
+        ? [...new Set(addonsParam.split(",").map((label) => label.trim()).filter((label) => addonPrices.has(label)))]
+        : [];
+      let packageContext = packagePrices.has(serviceParam) && jobSelect.value === serviceParam && incomingAddons.length
+        ? {
+            service: serviceParam,
+            addons: incomingAddons,
+            total: packagePrices.get(serviceParam) + incomingAddons.reduce((sum, label) => sum + addonPrices.get(label), 0)
+          }
+        : null;
+
+      function syncPackageUrl() {
+        const url = new URL(window.location.href);
+        if (jobSelect.value) url.searchParams.set("service", jobSelect.value);
+        else url.searchParams.delete("service");
+        if (packageContext) {
+          url.searchParams.set("addons", packageContext.addons.join(", "));
+          url.searchParams.set("total", String(packageContext.total));
+        } else {
+          url.searchParams.delete("addons");
+          url.searchParams.delete("total");
+        }
+        try { window.history.replaceState(window.history.state, "", url); } catch { /* Local file preview may restrict history. */ }
       }
 
+      function renderPackage() {
+        packageSummary.hidden = !packageContext;
+        packageDetails.textContent = packageContext ? "Дополнительно: " + packageContext.addons.join(", ") : "";
+        packagePrice.textContent = packageContext ? "Ориентировочно от " + formatRub.format(packageContext.total) + " ₽" : "";
+      }
+
+      function invalidatePackageIfNeeded() {
+        if (!packageContext || packageContext.service === jobSelect.value) return;
+        packageContext = null;
+        renderPackage();
+        packageStatus.textContent = "Параметры прежнего пакета сброшены. Ваши пожелания сохранены.";
+        packageStatus.hidden = false;
+        syncPackageUrl();
+      }
+
+      renderPackage();
+      if (params.has("addons") || params.has("total")) syncPackageUrl();
+
       function buildMessage() {
+        invalidatePackageIfNeeded();
         const selectedOpt = jobSelect.selectedOptions[0];
         const greeting =
           jobSelect.value && selectedOpt
@@ -361,6 +428,7 @@
         const msg = [
           greeting,
           carVal && "Автомобиль: " + carVal + ".",
+          packageContext && "Дополнительно: " + packageContext.addons.join(", ") + " (ориентировочно от " + formatRub.format(packageContext.total) + " ₽).",
           noteVal,
           "Сколько будет стоить работа и когда можно приехать?",
         ]
@@ -371,7 +439,14 @@
         return msg;
       }
 
-      [jobSelect, carInput, noteInput].forEach((el) => {
+      function onServiceChange() {
+        invalidatePackageIfNeeded();
+        syncPackageUrl();
+        buildMessage();
+      }
+      jobSelect.addEventListener("input", onServiceChange);
+      jobSelect.addEventListener("change", onServiceChange);
+      [carInput, noteInput].forEach((el) => {
         el.addEventListener("input", buildMessage);
         el.addEventListener("change", buildMessage);
       });

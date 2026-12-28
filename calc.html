@@ -52,7 +52,14 @@
       }
       button, input, select, textarea { font: inherit; color: inherit; }
       a { color: inherit; text-decoration: none; }
-      :focus-visible { outline: 2px solid var(--graphite); outline-offset: 2px; }
+      :focus:not(:focus-visible) { outline: none; }
+      :where(a, button, summary, [tabindex], input, select, textarea):focus-visible {
+        outline: 1.5px solid #676e64;
+        outline-offset: 3px;
+      }
+      :is(main, section, h1, h2, h3, footer):focus:not(:is(a, button, input, select, textarea, summary)) {
+        outline: none;
+      }
 
       .site-header {
         position: sticky;
@@ -170,13 +177,25 @@
         resize: vertical;
         line-height: 1.5;
       }
-      .field input:focus-visible,
-      .field select:focus-visible,
-      .field textarea:focus-visible {
-        border-color: var(--graphite);
-        outline: 2px solid var(--graphite);
-        outline-offset: 1px;
+      .field input:focus,
+      .field select:focus,
+      .field textarea:focus {
+        border-color: #687365;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(104,115,101,.15);
       }
+      .demo-preview {
+        margin: 0;
+        padding: 14px 16px;
+        border: 1px solid var(--ash);
+        border-radius: 6px;
+        background: var(--chalk);
+        color: var(--graphite);
+        font: inherit;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .demo-status { margin: 0; color: var(--steel); font-size: 13px; }
       .actions {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -232,7 +251,7 @@
       <div class="bar">
         <a class="brand" href="index.html">КАРБОН</a>
         <div class="header-right">
-          <a class="phone" href="tel:+79000000000">+7 (900) 000-00-00</a>
+          <span class="phone">Демо-проект</span>
           <a class="back-btn" href="index.html">← На главную</a>
         </div>
       </div>
@@ -242,7 +261,7 @@
       <p class="eyebrow">Демонстрационный проект</p>
       <h1>Узнать стоимость</h1>
       <p class="lead">
-        Выберите услугу и укажите автомобиль. Сайт не сохраняет данные — черновик сообщения откроется в Telegram или WhatsApp, отправите его вы сами.
+        Выберите услугу и автомобиль. Заявка формируется только в браузере: сайт её не сохраняет и не отправляет.
       </p>
 
       <div class="card">
@@ -252,32 +271,32 @@
             <select id="job">
               <option value="">Помогите выбрать услугу</option>
               <optgroup label="Плёнка и стайлинг">
-                <option value="17">Оклейка зоны риска передней части автомобиля в защитную полиуретановую плёнку (от 55 000 ₽)</option>
-                <option value="16">Полная оклейка автомобиля в антигравийную плёнку (от 165 000 ₽)</option>
-                <option value="1">Оклейка в матовую полиуретановую защитную плёнку (от 165 000 ₽)</option>
-                <option value="7">Оклейка автомобиля цветной плёнкой (от 165 000 ₽)</option>
-                <option value="8">Оклейка элементов салона защитной плёнкой (от 5 500 ₽)</option>
-                <option value="19">Антихром (от 2 000 ₽)</option>
-                <option value="9">Винилография и дизайн (от 5 000 ₽)</option>
+                <option value="17" data-full-label="Оклейка зоны риска передней части автомобиля в защитную полиуретановую плёнку (от 55 000 ₽)">Зоны риска (от 55 000 ₽)</option>
+                <option value="16" data-full-label="Полная оклейка автомобиля в антигравийную плёнку (от 165 000 ₽)">Полная оклейка (от 165 000 ₽)</option>
+                <option value="1" data-full-label="Оклейка в матовую полиуретановую защитную плёнку (от 165 000 ₽)">Матовая плёнка (от 165 000 ₽)</option>
+                <option value="7" data-full-label="Оклейка автомобиля цветной плёнкой (от 165 000 ₽)">Цветная плёнка (от 165 000 ₽)</option>
+                <option value="8" data-full-label="Оклейка элементов салона защитной плёнкой (от 5 500 ₽)">Плёнка в салоне (от 5 500 ₽)</option>
+                <option value="19" data-full-label="Антихром (от 2 000 ₽)">Антихром (от 2 000 ₽)</option>
+                <option value="9" data-full-label="Винилография и дизайн (от 5 000 ₽)">Винилография (от 5 000 ₽)</option>
               </optgroup>
               <optgroup label="Стёкла и тонировка">
-                <option value="13">Тонировка автомобиля (от 7 500 ₽)</option>
-                <option value="12">Атермальная тонировка (от 16 500 ₽)</option>
-                <option value="11">Атермальная плёнка хамелеон по ГОСТу (от 12 500 ₽)</option>
-                <option value="18">Бронирование лобового стекла (от 20 000 ₽)</option>
-                <option value="2">Ремонт автомобильных стёкол (от 2 000 ₽)</option>
+                <option value="13" data-full-label="Тонировка автомобиля (от 7 500 ₽)">Тонировка (от 7 500 ₽)</option>
+                <option value="12" data-full-label="Атермальная тонировка (от 16 500 ₽)">Атермальная плёнка (от 16 500 ₽)</option>
+                <option value="11" data-full-label="Атермальная плёнка хамелеон по ГОСТу (от 12 500 ₽)">Плёнка хамелеон (от 12 500 ₽)</option>
+                <option value="18" data-full-label="Бронирование лобового стекла (от 20 000 ₽)">Защита лобового (от 20 000 ₽)</option>
+                <option value="2" data-full-label="Ремонт автомобильных стёкол (от 2 000 ₽)">Ремонт стёкол (от 2 000 ₽)</option>
               </optgroup>
               <optgroup label="Детейлинг и салон">
-                <option value="15">Полировка ЛКП (от 15 000 ₽)</option>
-                <option value="14">Керамические защитные покрытия для ЛКП (от 15 000 ₽)</option>
-                <option value="5">Химчистка салона автомобиля (от 10 000 ₽)</option>
-                <option value="6">Керамическое покрытие салона автомобиля (от 8 000 ₽)</option>
-                <option value="3">Реставрация сколов и царапин на ЛКП (от 3 000 ₽)</option>
+                <option value="15" data-full-label="Полировка ЛКП (от 15 000 ₽)">Полировка ЛКП (от 15 000 ₽)</option>
+                <option value="14" data-full-label="Керамические защитные покрытия для ЛКП (от 15 000 ₽)">Керамика ЛКП (от 15 000 ₽)</option>
+                <option value="5" data-full-label="Химчистка салона автомобиля (от 10 000 ₽)">Химчистка (от 10 000 ₽)</option>
+                <option value="6" data-full-label="Керамическое покрытие салона автомобиля (от 8 000 ₽)">Керамика салона (от 8 000 ₽)</option>
+                <option value="3" data-full-label="Реставрация сколов и царапин на ЛКП (от 3 000 ₽)">Сколы и царапины (от 3 000 ₽)</option>
               </optgroup>
               <optgroup label="Диски, обвесы и шумоизоляция">
-                <option value="10">Порошковая покраска дисков (от 16 500 ₽)</option>
-                <option value="4">Продажа и установка обвесов (от 1 000 ₽)</option>
-                <option value="0">Шумоизоляция автомобиля (от 25 000 ₽)</option>
+                <option value="10" data-full-label="Порошковая покраска дисков (от 16 500 ₽)">Покраска дисков (от 16 500 ₽)</option>
+                <option value="4" data-full-label="Продажа и установка обвесов (от 1 000 ₽)">Обвесы (от 1 000 ₽)</option>
+                <option value="0" data-full-label="Шумоизоляция автомобиля (от 25 000 ₽)">Шумоизоляция (от 25 000 ₽)</option>
               </optgroup>
             </select>
           </div>
@@ -293,17 +312,13 @@
           </div>
 
           <div class="actions">
-            <a class="btn btn-graphite" id="send-tg" href="https://t.me/example_studio" target="_blank" rel="noopener noreferrer">
-              Отправить в Telegram
-            </a>
-            <a class="btn btn-outline" id="send-wa" href="https://wa.me/79000000000" target="_blank" rel="noopener noreferrer">
-              Отправить в WhatsApp
-            </a>
+            <button type="button" class="btn btn-graphite" id="show-preview">Сформировать заявку</button>
+            <button type="button" class="btn btn-outline" id="copy-preview">Копировать текст</button>
           </div>
 
-          <p class="fallback">
-            Удобнее без мессенджеров? Позвоните: <a href="tel:+79000000000">+7 (900) 000-00-00</a>
-          </p>
+          <pre class="demo-preview" id="demo-preview" aria-live="polite" hidden></pre>
+          <p class="demo-status" id="demo-status" role="status" hidden></p>
+          <p class="fallback">Демонстрация интерфейса без реальной отправки.</p>
         </form>
       </div>
     </main>
@@ -313,8 +328,10 @@
       const jobSelect = document.getElementById("job");
       const carInput = document.getElementById("car");
       const noteInput = document.getElementById("note");
-      const sendTg = document.getElementById("send-tg");
-      const sendWa = document.getElementById("send-wa");
+      const showPreview = document.getElementById("show-preview");
+      const copyPreview = document.getElementById("copy-preview");
+      const previewText = document.getElementById("demo-preview");
+      const previewStatus = document.getElementById("demo-status");
 
       // Pre-select service & configurator add-ons from query params
       const params = new URLSearchParams(window.location.search);
@@ -337,7 +354,7 @@
         const selectedOpt = jobSelect.selectedOptions[0];
         const greeting =
           jobSelect.value && selectedOpt
-            ? "Здравствуйте! Интересует услуга «" + selectedOpt.textContent + "»."
+            ? "Здравствуйте! Интересует услуга «" + (selectedOpt.dataset.fullLabel || selectedOpt.textContent) + "»."
             : "Здравствуйте! Помогите подобрать услугу.";
         const carVal = carInput.value.trim();
         const noteVal = noteInput.value.trim();
@@ -349,19 +366,37 @@
         ]
           .filter(Boolean)
           .join("\n");
-        const q = "?text=" + encodeURIComponent(msg);
-        sendTg.href = "https://t.me/example_studio" + q;
-        sendWa.href = "https://wa.me/79000000000" + q;
+        previewText.textContent = msg;
+        previewStatus.hidden = true;
+        return msg;
       }
 
       [jobSelect, carInput, noteInput].forEach((el) => {
         el.addEventListener("input", buildMessage);
         el.addEventListener("change", buildMessage);
       });
-      [sendTg, sendWa].forEach((link) => {
-        link.addEventListener("click", buildMessage);
-      });
-      document.getElementById("calc-form").addEventListener("submit", (e) => e.preventDefault());
+      function openPreview() {
+  const message = buildMessage();
+  previewText.hidden = false;
+  return message;
+}
+if (showPreview) showPreview.addEventListener("click", openPreview);
+if (copyPreview) copyPreview.addEventListener("click", async () => {
+  const message = openPreview();
+  try {
+    await navigator.clipboard.writeText(message);
+    previewStatus.textContent = "Текст скопирован. Ничего не отправлено.";
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(previewText);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    previewStatus.textContent = "Текст выделен — скопируйте вручную.";
+  }
+  previewStatus.hidden = false;
+});
+      document.getElementById("calc-form").addEventListener("submit", (e) => { e.preventDefault(); openPreview(); });
       buildMessage();
     </script>
   </body>

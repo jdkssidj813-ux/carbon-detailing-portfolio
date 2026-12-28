@@ -475,8 +475,10 @@ const labelNote = one("#label-note");
 const jobSelect = one("#job");
 const carInput = one("#car");
 const noteInput = one("#note");
-const sendTg = one("#send-tg");
-const sendWa = one("#send-wa");
+const showPreview = one("#show-preview");
+const copyPreview = one("#copy-preview");
+const previewText = one("#demo-preview");
+const previewStatus = one("#demo-status");
 let modalMode = "calc";
 
 function applyModalMode(mode) {
@@ -488,8 +490,8 @@ function applyModalMode(mode) {
   }
   if (modalSubtitle) {
     modalSubtitle.textContent = isQuestion
-      ? "Напишите вопрос — черновик откроется в чате студии. Данные на сайте не сохраняются."
-      : "Сайт не хранит данные: черновик откроется в выбранном мессенджере, отправите его вы сами.";
+      ? "Демо: сформируйте вопрос в браузере. Сообщение никуда не отправляется."
+      : "Демо: текст заявки формируется в браузере и никуда не отправляется.";
   }
   if (fieldJob) fieldJob.hidden = isQuestion;
   if (labelCar) labelCar.textContent = isQuestion ? "Автомобиль (если актуально)" : "Автомобиль";
@@ -499,8 +501,9 @@ function applyModalMode(mode) {
       ? "Например: сколько держится полиуретан, как ухаживать после мойки?"
       : "Цвет плёнки, зоны, вопросы";
   }
-  if (sendTg) sendTg.textContent = isQuestion ? "Задать в Telegram" : "Открыть Telegram";
-  if (sendWa) sendWa.textContent = isQuestion ? "Задать в WhatsApp" : "Открыть WhatsApp";
+  if (showPreview) showPreview.textContent = isQuestion ? "Сформировать вопрос" : "Сформировать заявку";
+  if (previewText) previewText.hidden = true;
+  if (previewStatus) previewStatus.hidden = true;
 }
 
 function composeRequestMessage() {
@@ -531,9 +534,9 @@ function composeRequestMessage() {
       .join("\n");
   }
 
-  const encoded = "?text=" + encodeURIComponent(message);
-  if (sendTg) sendTg.href = "https://t.me/example_studio" + encoded;
-  if (sendWa) sendWa.href = "https://wa.me/79000000000" + encoded;
+  if (previewText) previewText.textContent = message;
+  if (previewStatus) previewStatus.hidden = true;
+  return message;
 }
 
 [jobSelect, carInput, noteInput].forEach((field) => {
@@ -557,16 +560,33 @@ all("[data-request]").forEach((trigger) => {
   });
 });
 
-[sendTg, sendWa].forEach((link) => {
-  if (!link) return;
-  link.addEventListener("click", composeRequestMessage);
+function openPreview() {
+  const message = composeRequestMessage();
+  previewText.hidden = false;
+  return message;
+}
+if (showPreview) showPreview.addEventListener("click", openPreview);
+if (copyPreview) copyPreview.addEventListener("click", async () => {
+  const message = openPreview();
+  try {
+    await navigator.clipboard.writeText(message);
+    previewStatus.textContent = "Текст скопирован. Ничего не отправлено.";
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(previewText);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    previewStatus.textContent = "Текст выделен — скопируйте вручную.";
+  }
+  previewStatus.hidden = false;
 });
 
 applyModalMode("calc");
 composeRequestMessage();
 
 const requestForm = one("#request-form");
-if (requestForm) requestForm.addEventListener("submit", (event) => event.preventDefault());
+if (requestForm) requestForm.addEventListener("submit", (event) => { event.preventDefault(); openPreview(); });
 
 /* Full Cookie Preferences Center (3 categories, persisted in localStorage) */
 const cookieBanner = one("#cookie-banner");
@@ -673,20 +693,7 @@ function updateHeaderSurface() {
 updateHeaderSurface();
 window.addEventListener("scroll", updateHeaderSurface, { passive: true });
 
-/* Live open/closed status for Krasnodar time (UTC+3) */
-const openStatusEl = one("#studio-open-status");
-const openLabelEl = one("#studio-open-label");
-function updateOpenStatus() {
-  if (!openStatusEl || !openLabelEl) return;
-  const now = new Date();
-  const utcMinutes = now.getUTCHours() * 60 + now.getUTCMinutes();
-  const krdMinutes = (utcMinutes + 180) % 1440; // Krasnodar = UTC+3
-  const isOpen = krdMinutes >= 600 && krdMinutes < 1260; // 10:00 - 21:00
-  openStatusEl.classList.toggle("is-closed", !isOpen);
-  openLabelEl.textContent = isOpen ? "Сейчас открыто · до 21:00" : "Закрыто · откроемся в 10:00";
-}
-updateOpenStatus();
-window.setInterval(updateOpenStatus, 60000);
+/* Static example hours; this is not an operating studio. */
 
 /* Interactive Protection Package Configurator (zero-flash stacked layers) */
 const pkgButtons = all(".pkg-btn");

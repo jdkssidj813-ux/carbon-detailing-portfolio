@@ -126,9 +126,13 @@
         height: auto;
       }
 
-      :focus-visible {
-        outline: 2px solid var(--graphite);
-        outline-offset: 2px;
+      :focus:not(:focus-visible) { outline: none; }
+      :where(a, button, summary, [tabindex], input, select, textarea):focus-visible {
+        outline: 1.5px solid #676e64;
+        outline-offset: 3px;
+      }
+      :is(main, section, h1, h2, h3, footer):focus:not(:is(a, button, input, select, textarea, summary)) {
+        outline: none;
       }
 
       .site-header:not(.is-scrolled) :focus-visible,
@@ -2138,13 +2142,27 @@
         line-height: 1.5;
       }
 
-      .field input:focus-visible,
-      .field select:focus-visible,
-      .field textarea:focus-visible {
-        border-color: var(--graphite);
-        outline: 2px solid var(--graphite);
-        outline-offset: 1px;
+      .field input:focus,
+      .field select:focus,
+      .field textarea:focus {
+        border-color: #687365;
+        outline: none;
+        box-shadow: 0 0 0 2px rgba(104,115,101,.15);
       }
+      .demo-preview {
+        margin: 0;
+        padding: 14px 16px;
+        border: 1px solid var(--ash);
+        border-radius: 6px;
+        background: var(--chalk);
+        color: var(--graphite);
+        font: inherit;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .demo-status { margin: 0; color: var(--steel); font-size: 13px; }
+      .request-send #copy-preview { background: transparent; color: var(--graphite); border: 1px solid var(--graphite); }
+      @media (hover: hover) { .request-send #copy-preview:hover { background: var(--chalk); } }
 
       .request-send {
         display: grid;
@@ -2268,12 +2286,7 @@
         </nav>
 
         <div class="header-actions">
-          <a class="phone-link" href="tel:+79000000000" aria-label="Позвонить +7 (900) 000-00-00">
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/>
-            </svg>
-            <span class="tabular">+7&nbsp;(900)&nbsp;000&#8209;00&#8209;00</span>
-          </a>
+          <span class="phone-link">Демо-проект</span>
           <a class="btn btn-yellow" href="calc.html" target="_blank" rel="noopener noreferrer">
             <span class="btn-roll-track"><span>Узнать стоимость</span><span aria-hidden="true">Узнать стоимость</span></span>
           </a>
@@ -2303,7 +2316,7 @@
           <a href="#faq">Частые вопросы</a>
           <a href="#contacts">Контакты</a>
           <div class="mobile-nav-footer">
-            <a class="mobile-phone tabular" href="tel:+79000000000">+7&nbsp;(900)&nbsp;000&#8209;00&#8209;00</a>
+            <span class="mobile-phone tabular">Демо-проект</span>
             <a class="btn btn-graphite btn-full" href="calc.html" target="_blank" rel="noopener noreferrer">
               Узнать стоимость
             </a>
@@ -2390,7 +2403,7 @@
             <div class="hero-copy">
               <p class="hero-location">
                 <span class="hero-dot" aria-hidden="true"></span>
-                <span>Демо-проект · Ежедневно 10:00–21:00</span>
+                <span>Демо-проект · Пример графика 10:00–21:00</span>
               </p>
               <h1 id="hero-heading" class="hero-title">
                 <span class="hero-line-mask"><span>Оклейка авто</span></span>
@@ -2428,7 +2441,7 @@
 
         <div class="trust-strip">
           <div class="container trust-grid">
-            <a href="#reviews" class="trust-item trust-link" aria-label="Рейтинг на сайте 5,0. 51 отзыв, 62 оценки. Перейти к отзывам">
+            <a href="#reviews" class="trust-item trust-link" aria-label="Демонстрационный рейтинг 5,0. Перейти к примерам отзывов">
               <strong class="rating-number tabular">5,0</strong>
               <span class="rating-detail">
                 <svg class="stars" viewBox="0 0 110 20" aria-hidden="true">
@@ -2447,7 +2460,7 @@
                 <strong class="trust-value tabular">10:00–21:00</strong>
                 <span class="open-status" id="studio-open-status">
                   <span class="open-status-dot" aria-hidden="true"></span>
-                  <span id="studio-open-label">Ежедневно, по записи</span>
+                  <span id="studio-open-label">Пример режима работы</span>
                 </span>
               </div>
             </div>
@@ -2594,7 +2607,7 @@
                 <a class="btn btn-yellow btn-full" id="config-cta" href="calc.html?service=17" target="_blank" rel="noopener noreferrer">
                   <span class="btn-roll-track"><span>Зафиксировать расчёт</span><span aria-hidden="true">Зафиксировать расчёт</span></span>
                 </a>
-                <a class="btn btn-ghost-light" href="tel:+79000000000">Позвонить</a>
+                <a class="btn btn-ghost-light" href="#faq">Частые вопросы</a>
               </div>
             </div>
           </div>
@@ -3182,13 +3195,7 @@
             <details class="faq-item">
               <summary>Куда обращаться после выдачи машины?</summary>
               <div class="faq-answer">
-                <p>
-                  Свяжитесь со&nbsp;студией по&nbsp;номеру
-                  <a class="inline-link tabular" href="tel:+79000000000">+7&nbsp;(900)&nbsp;000&#8209;00&#8209;00</a>
-                  или
-                  <a class="inline-link" href="https://t.me/example_studio" target="_blank" rel="noopener noreferrer">напишите в&nbsp;Telegram</a>.
-                  В&nbsp;сообщении укажите автомобиль и&nbsp;дату визита.
-                </p>
+                <p>В реальном проекте здесь были бы контакты службы поддержки. В демонстрации можно <a class="inline-link" href="calc.html">сформировать пример заявки</a>.</p>
               </div>
             </details>
           </div>
@@ -3204,9 +3211,7 @@
             <a class="brand" href="#top" aria-label="КАРБОН, наверх">
               <span class="brand-name">КАРБОН</span>
             </a>
-            <a class="contact-phone tabular" href="tel:+79000000000" aria-label="Позвонить +7 (900) 000-00-00">
-              +7&nbsp;(900)&nbsp;000&#8209;00&#8209;00
-            </a>
+            <span class="contact-phone tabular">Демо-проект</span>
           </div>
 
           <div class="footer-info">
@@ -3221,10 +3226,9 @@
           </div>
         </div>
 
-        <nav class="footer-actions-row" aria-label="Связаться со студией">
+        <nav class="footer-actions-row" aria-label="Демонстрация оформления заявки">
           <div class="footer-links-inline">
-            <a href="https://t.me/example_studio" target="_blank" rel="noopener noreferrer">Telegram</a>
-            <a href="https://wa.me/79000000000" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <a href="calc.html">Пример заявки</a>
             <a href="calc.html" target="_blank" rel="noopener noreferrer">Калькулятор</a>
           </div>
           <a class="btn btn-hero-light" href="calc.html" target="_blank" rel="noopener noreferrer">
@@ -3250,7 +3254,7 @@
     <!-- Standard Cookie Consent Bar + Full Preferences Dialog -->
     <div id="cookie-banner" class="cookie-banner" role="region" aria-label="Настройки cookie" hidden>
       <p>
-        Мы используем файлы cookie для стабильной работы сайта, сохранения настроек и улучшения сервиса. Подробнее — в
+        В этом демо ваш выбор сохраняется локально в браузере. Подробнее — в
         <a href="privacy.html#cookies">Политике конфиденциальности</a>.
       </p>
       <div class="cookie-actions">
@@ -3264,7 +3268,7 @@
         <div class="modal-top">
           <div>
             <h2 id="cookie-modal-title" class="modal-title">Настройки файлов cookie</h2>
-            <p class="modal-subtitle">Выберите категории cookie, которые разрешено использовать в вашем браузере.</p>
+            <p class="modal-subtitle">Демонстрация настройки cookie. Сохраняется только выбранный вариант.</p>
           </div>
           <button class="icon-btn modal-close" type="button" aria-label="Закрыть настройки cookie">
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
@@ -3277,7 +3281,7 @@
           <div class="cookie-cat">
             <div>
               <strong>Строго необходимые</strong>
-              <p>Нужны для работы страницы, вкладок, модальных окон и сохранения вашего выбора по cookie. Отключить нельзя.</p>
+              <p>Локально запоминают ваш выбор в этом окне.</p>
             </div>
             <label class="cookie-switch" aria-label="Строго необходимые cookie всегда включены">
               <input type="checkbox" checked disabled>
@@ -3288,7 +3292,7 @@
           <div class="cookie-cat">
             <div>
               <strong>Функциональные</strong>
-              <p>Запоминают выбранный пакет защиты, фильтры галереи и удобство повторных визитов.</p>
+              <p>Демонстрационная категория; дополнительные cookies не устанавливаются.</p>
             </div>
             <label class="cookie-switch">
               <input type="checkbox" id="cookie-pref-func" checked>
@@ -3299,7 +3303,7 @@
           <div class="cookie-cat">
             <div>
               <strong>Аналитические</strong>
-              <p>Помогают понимать популярные разделы и улучшать интерфейс. Включаются только с вашего согласия.</p>
+              <p>Демонстрационная категория; аналитика не подключена.</p>
             </div>
             <label class="cookie-switch">
               <input type="checkbox" id="cookie-pref-analytics">
@@ -3351,7 +3355,7 @@
           <div>
             <h2 id="modal-heading" class="modal-title">Узнать стоимость</h2>
             <p id="modal-subtitle" class="modal-subtitle">
-              Сайт не хранит данные: черновик откроется в выбранном мессенджере, отправите его вы сами.
+              Демо: текст заявки формируется в браузере и никуда не отправляется.
             </p>
           </div>
           <button class="icon-btn modal-close" type="button" aria-label="Закрыть окно">
@@ -3408,17 +3412,13 @@
           </div>
 
           <div class="request-send">
-            <a class="btn btn-graphite btn-full" id="send-tg" href="https://t.me/example_studio" target="_blank" rel="noopener noreferrer">
-              Открыть Telegram
-            </a>
-            <a class="btn btn-ghost-dark btn-full" id="send-wa" href="https://wa.me/79000000000" target="_blank" rel="noopener noreferrer">
-              Открыть WhatsApp
-            </a>
+            <button type="button" class="btn btn-graphite" id="show-preview">Сформировать заявку</button>
+            <button type="button" class="btn btn-ghost-dark" id="copy-preview">Копировать текст</button>
           </div>
 
-          <p class="request-fallback">
-            Предпочитаете без мессенджеров? Позвоните: <a class="tabular" href="tel:+79000000000">+7 (900) 000-00-00</a>
-          </p>
+          <pre class="demo-preview" id="demo-preview" aria-live="polite" hidden></pre>
+          <p class="demo-status" id="demo-status" role="status" hidden></p>
+          <p class="request-fallback">Демонстрация интерфейса без реальной отправки.</p>
         </form>
       </div>
     </dialog>
